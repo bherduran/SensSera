@@ -55,6 +55,28 @@ static void soilPercent_MapsBetweenCalibrationPoints() {
   TEST_ASSERT_EQUAL_FLOAT(100.0f, pct);
 }
 
+// A probe whose oscillator has stopped sits near 0 V, which the linear map alone would call
+// 100 % wet. Measured on 2026-11-28 on a v2.0 probe: 20 mV fed from 3V3, 340 mV from 5 V.
+static void soilPercent_FarBelowWetPoint_IsNoReading() {
+  SoilCalibration cal{2800, 1200};
+  float pct = -1;
+  TEST_ASSERT_FALSE(soilPercent(0, cal, &pct));
+  TEST_ASSERT_FALSE(soilPercent(20, cal, &pct));
+  TEST_ASSERT_FALSE(soilPercent(340, cal, &pct));
+  TEST_ASSERT_FALSE(soilPercent(599, cal, &pct));
+  TEST_ASSERT_EQUAL_FLOAT(-1.0f, pct);  // untouched, so a stale value can't leak out
+  TEST_ASSERT_TRUE(soilPercent(600, cal, &pct));
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, pct);
+}
+
+static void soilPercent_NoReadingLimit_FollowsCalibration() {
+  float pct;
+  // A probe that really reads 500 mV in water must not be rejected there.
+  TEST_ASSERT_TRUE(soilPercent(500, SoilCalibration{2100, 500}, &pct));
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, pct);
+  TEST_ASSERT_FALSE(soilPercent(200, SoilCalibration{2100, 500}, &pct));
+}
+
 static void soilPercent_WithInvertedCalibration_Fails() {
   float pct;
   TEST_ASSERT_FALSE(soilPercent(2000, SoilCalibration{1200, 2800}, &pct));
@@ -185,6 +207,8 @@ int main() {
   RUN_TEST(ringBuffer_PopFront_WrapsAndClampsToSize);
   RUN_TEST(average_OfSamples_IsMean);
   RUN_TEST(soilPercent_MapsBetweenCalibrationPoints);
+  RUN_TEST(soilPercent_FarBelowWetPoint_IsNoReading);
+  RUN_TEST(soilPercent_NoReadingLimit_FollowsCalibration);
   RUN_TEST(soilPercent_WithInvertedCalibration_Fails);
   RUN_TEST(formatIso8601Utc_FormatsAsUtc);
   RUN_TEST(buildBatchJson_MatchesIngestContract);

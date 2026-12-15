@@ -69,8 +69,9 @@ void printRaw(const Settings& s) {
       float mv = sensors::soilMillivolts(ch.pin);
       float pct = 0;
       bool ok = core::soilPercent(mv, s.soilCal[i], &pct);
+      // `cal` refuses an inverted calibration, so a failure here means the voltage.
       Serial.printf("%-13s %6.0f mV  -> %s (cal dry %u / wet %u)\n", ch.code, mv,
-                    ok ? String(pct, 1).c_str() : "bad calibration", s.soilCal[i].dryMv,
+                    ok ? String(pct, 1).c_str() : "no reading, too low", s.soilCal[i].dryMv,
                     s.soilCal[i].wetMv);
     } else {
       float v = 0;
