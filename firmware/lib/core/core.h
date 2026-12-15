@@ -41,12 +41,16 @@ struct Reading {
 float average(const uint32_t* samples, size_t n);
 
 // Capacitive probes read lower when wet. Two calibration points (in air, in water)
-// map the probe linearly to 0..100 %, clamped. Returns false for an unusable
-// calibration (wet must be below dry).
+// map the probe linearly to 0..100 %, clamped. Returns false, leaving *out alone, for an
+// unusable calibration (wet must be below dry) and for a voltage no working probe gives.
 struct SoilCalibration {
   uint16_t dryMv;
   uint16_t wetMv;
 };
+// Water is the wettest a probe can get, so an output below half of its wet point means the
+// probe is dead or unpowered, not soaked. Relative to the calibration because probes differ.
+// The dry side has no such limit: a dead probe stuck high still reads 0 %.
+constexpr float kSoilNoReadingRatio = 0.5f;
 bool soilPercent(float mv, SoilCalibration cal, float* out);
 
 // AHT20/AHT25 measurement frame: status, 20-bit humidity, 20-bit temperature, CRC-8.

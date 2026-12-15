@@ -68,6 +68,8 @@ Until then the defaults (2800 / 1200 mV) give only a rough %.
 
 ## Behaviour worth knowing
 
+- A soil voltage below half of the probe's wet point is treated as a dead or unpowered probe:
+  `raw` says `no reading, too low` and nothing is sent, instead of a false 100 %.
 - No readings are taken until NTP has set the clock; timestamps are UTC.
 - Readings wait in a RAM ring buffer (100 000 in PSRAM, about 8.7 days at the 4 default channels).
   When it's full the oldest are overwritten. A power cut empties it.

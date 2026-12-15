@@ -32,6 +32,7 @@ float average(const uint32_t* samples, size_t n) {
 
 bool soilPercent(float mv, SoilCalibration cal, float* out) {
   if (cal.wetMv >= cal.dryMv) return false;
+  if (mv < cal.wetMv * kSoilNoReadingRatio) return false;
   float pct = (cal.dryMv - mv) * 100.0f / (cal.dryMv - cal.wetMv);
   if (pct < 0) pct = 0;
   if (pct > 100) pct = 100;
