@@ -172,6 +172,176 @@ namespace SensSera.Infrastructure.Migrations
                     b.ToTable("Greenhouses");
                 });
 
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationCommand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DecisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("NodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ZoneId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecisionId")
+                        .IsUnique();
+
+                    b.HasIndex("ZoneId");
+
+                    b.HasIndex("NodeId", "Status");
+
+                    b.ToTable("IrrigationCommands", t =>
+                        {
+                            t.HasCheckConstraint("CK_IrrigationCommands_Seconds", "\"Seconds\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ApprovedSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("Confidence")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("LatencyMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PolicyReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("PolicyResult")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("RequestedSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ToolCallsJson")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ZoneId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ZoneId", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("IrrigationDecisions", t =>
+                        {
+                            t.HasCheckConstraint("CK_IrrigationDecisions_Seconds", "\"RequestedSeconds\" >= 0 AND \"ApprovedSeconds\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CommandId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("MoistureAfter")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("MoistureBefore")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Result")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Trigger")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("WaterMl")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("ZoneId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommandId");
+
+                    b.HasIndex("ZoneId", "StartedAt")
+                        .IsUnique()
+                        .IsDescending(false, true);
+
+                    b.ToTable("IrrigationEvents", t =>
+                        {
+                            t.HasCheckConstraint("CK_IrrigationEvents_Amounts", "\"DurationMs\" >= 0 AND \"WaterMl\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("SensSera.Domain.Entities.Node", b =>
                 {
                     b.Property<Guid>("Id")
@@ -445,6 +615,84 @@ namespace SensSera.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("SensSera.Domain.Entities.Zone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ControlMode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GreenhouseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaxDailyWaterings")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MaxMoisture")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("MaxPulseSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinIntervalMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MinMoisture")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("NodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PlantType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("PumpChannel")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("PumpMlPerSecond")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("SoilDeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SoilDeviceId")
+                        .IsUnique();
+
+                    b.HasIndex("GreenhouseId", "Name")
+                        .IsUnique();
+
+                    b.HasIndex("NodeId", "PumpChannel")
+                        .IsUnique();
+
+                    b.ToTable("Zones", t =>
+                        {
+                            t.HasCheckConstraint("CK_Zones_Limits", "\"MaxPulseSeconds\" > 0 AND \"MinIntervalMinutes\" >= 0 AND \"MaxDailyWaterings\" > 0 AND \"PumpMlPerSecond\" >= 0");
+
+                            t.HasCheckConstraint("CK_Zones_MoistureBand", "\"MinMoisture\" >= 0 AND \"MaxMoisture\" <= 100 AND \"MinMoisture\" < \"MaxMoisture\"");
+
+                            t.HasCheckConstraint("CK_Zones_PumpChannel", "\"PumpChannel\" BETWEEN 1 AND 4");
+                        });
+                });
+
             modelBuilder.Entity("SensSera.Domain.Entities.Alert", b =>
                 {
                     b.HasOne("SensSera.Domain.Entities.Device", "Device")
@@ -499,6 +747,62 @@ namespace SensSera.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationCommand", b =>
+                {
+                    b.HasOne("SensSera.Domain.Entities.IrrigationDecision", "Decision")
+                        .WithMany()
+                        .HasForeignKey("DecisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SensSera.Domain.Entities.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("SensSera.Domain.Entities.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Decision");
+
+                    b.Navigation("Node");
+
+                    b.Navigation("Zone");
+                });
+
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationDecision", b =>
+                {
+                    b.HasOne("SensSera.Domain.Entities.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Zone");
+                });
+
+            modelBuilder.Entity("SensSera.Domain.Entities.IrrigationEvent", b =>
+                {
+                    b.HasOne("SensSera.Domain.Entities.IrrigationCommand", "Command")
+                        .WithMany()
+                        .HasForeignKey("CommandId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SensSera.Domain.Entities.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Command");
+
+                    b.Navigation("Zone");
                 });
 
             modelBuilder.Entity("SensSera.Domain.Entities.Node", b =>
@@ -567,6 +871,33 @@ namespace SensSera.Infrastructure.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("SensSera.Domain.Entities.Zone", b =>
+                {
+                    b.HasOne("SensSera.Domain.Entities.Greenhouse", "Greenhouse")
+                        .WithMany("Zones")
+                        .HasForeignKey("GreenhouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SensSera.Domain.Entities.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("SensSera.Domain.Entities.Device", "SoilDevice")
+                        .WithMany()
+                        .HasForeignKey("SoilDeviceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Greenhouse");
+
+                    b.Navigation("Node");
+
+                    b.Navigation("SoilDevice");
+                });
+
             modelBuilder.Entity("SensSera.Domain.Entities.Device", b =>
                 {
                     b.Navigation("Readings");
@@ -583,6 +914,8 @@ namespace SensSera.Infrastructure.Migrations
                     b.Navigation("Nodes");
 
                     b.Navigation("Thresholds");
+
+                    b.Navigation("Zones");
                 });
 
             modelBuilder.Entity("SensSera.Domain.Entities.Node", b =>
