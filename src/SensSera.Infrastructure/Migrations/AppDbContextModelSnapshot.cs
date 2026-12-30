@@ -760,7 +760,7 @@ namespace SensSera.Infrastructure.Migrations
                     b.HasOne("SensSera.Domain.Entities.Node", "Node")
                         .WithMany()
                         .HasForeignKey("NodeId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SensSera.Domain.Entities.Zone", "Zone")

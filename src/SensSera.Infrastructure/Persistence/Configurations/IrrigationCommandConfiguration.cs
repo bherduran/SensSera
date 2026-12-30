@@ -20,12 +20,15 @@ public class IrrigationCommandConfiguration : IEntityTypeConfiguration<Irrigatio
             .HasForeignKey(c => c.ZoneId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // A board cannot be deleted while a zone uses it (Zone -> Node is NO ACTION), and deleting
-        // the zone removes its commands, so this link never has to cascade on its own.
+        // CASCADE, not NO ACTION like Zone -> Node. A greenhouse delete removes its boards and its
+        // zones in the first round of cascades, and the commands only in the second (through the
+        // zone). Postgres runs the NO ACTION check for the deleted board before that second round,
+        // while the commands still exist, so the whole delete failed with a foreign key error.
+        // A board alone still cannot be deleted from under a live zone: Zone -> Node blocks that.
         builder.HasOne(c => c.Node)
             .WithMany()
             .HasForeignKey(c => c.NodeId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // A decision is turned into at most one command.
         builder.HasIndex(c => c.DecisionId).IsUnique();

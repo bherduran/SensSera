@@ -119,7 +119,8 @@ namespace SensSera.Infrastructure.Migrations
                         name: "FK_IrrigationCommands_Nodes_NodeId",
                         column: x => x.NodeId,
                         principalTable: "Nodes",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_IrrigationCommands_Zones_ZoneId",
                         column: x => x.ZoneId,

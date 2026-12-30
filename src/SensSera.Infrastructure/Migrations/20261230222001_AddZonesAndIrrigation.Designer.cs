@@ -12,7 +12,7 @@ using SensSera.Infrastructure.Persistence;
 namespace SensSera.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261230221403_AddZonesAndIrrigation")]
+    [Migration("20261230222001_AddZonesAndIrrigation")]
     partial class AddZonesAndIrrigation
     {
         /// <inheritdoc />
@@ -763,7 +763,7 @@ namespace SensSera.Infrastructure.Migrations
                     b.HasOne("SensSera.Domain.Entities.Node", "Node")
                         .WithMany()
                         .HasForeignKey("NodeId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SensSera.Domain.Entities.Zone", "Zone")
