@@ -172,7 +172,7 @@ Depo boşalması ve çevrimdışı kart mevcut alarm akışından uyarı üretir
 Sulama kararı LLM'den gelebilir, ama sınırları kod koyar. Her sulama üç katmandan geçer:
 
 1. **Karar katmanı:** Saksının moduna göre LLM karar ajanı (§9.3), kural motoru (§8.2) veya kullanıcı karar verir. Çıktı: sula / bekle / uyar, saniye ve gerekçe.
-2. **Politika katmanı (sunucu):** Karar şu sınırlara göre denetlenir: süre `MaxPulseSeconds`'ı aşamaz; son sulamadan bu yana `MinIntervalMinutes` dolmuş olmalı; günlük `MaxDailyWaterings` aşılmamalı; depo dolu olmalı; nem `MaxMoisture`'ın altında olmalı; aynı anda tek pompa çalışır. Uygun karar onaylanır, aşırı süre kırpılır, ihlal eden karar reddedilir. Her sonuç `IrrigationDecision.PolicyResult` olarak kaydedilir.
+2. **Politika katmanı (sunucu):** Karar şu sınırlara göre denetlenir: süre `MaxPulseSeconds`'ı aşamaz; son sulamadan bu yana `MinIntervalMinutes` dolmuş olmalı; günlük `MaxDailyWaterings` aşılmamalı; depo dolu olmalı; nem `MaxMoisture`'ın altında olmalı; aynı anda tek pompa çalışır. Uygun karar onaylanır, aşırı süre kırpılır, ihlal eden karar reddedilir. Her sonuç `IrrigationDecision.PolicyResult` olarak kaydedilir. Sınırların kesin tanımı: "günlük" son 24 saattir (takvim günü değil; gece yarısının iki yanına 12 sulama sığdırılamaz); ara, tamamlanan son sulamanın başlangıcından ölçülür; son 5 dakikadan toprak nemi okuması yoksa veya depo seviyesi hiç bildirilmemişse sulama reddedilir (bilinmeyen durum güvensiz sayılır); saksı için karta gitmekte olan bir komut varken ikinci komut üretilmez.
 3. **Cihaz katmanı (ESP32):** Aynı sınırlar kartta bir kez daha uygulanır. Sunucuda bir hata olsa veya komut bozulsa da pompa sınırın dışına çıkamaz.
 
 ### 8.2 Kural motoru (yedek ve karşılaştırma tabanı)
